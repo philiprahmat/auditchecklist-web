@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AuditChecklist — Aplikasi checklist pemeriksaan berbobot dengan aturan item kritis (hard-fail), template siap pakai, riwayat sesi, dan ekspor/impor JSON tanpa backend.">
+  <meta name="theme-color" content="#1d4ed8">
+  <title>AuditChecklist — Evaluasi Kesiapan Berbobot</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">AuditChecklist</h1>
+          <p class="brand-subtitle">Evaluasi kesiapan berbobot &amp; aturan kritis</p>
+        </div>
+      </div>
+
+      <div class="header-actions" role="toolbar" aria-label="Aksi cepat portabilitas">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-summary">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Salin Ringkasan</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-link">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+          <span>Salin Link</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-json">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+          <span>Salin JSON</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-open-import">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Impor JSON</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-print-report">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          <span>Cetak</span>
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-save-snapshot">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span>Simpan Snapshot</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-content">
+    <div id="storage-warning" class="banner banner-warning" role="alert" hidden>
+      <span id="storage-warning-text">Penyimpanan lokal tidak tersedia. Perubahan hanya bertahan selama tab ini terbuka.</span>
+    </div>
+
+    <div id="hash-banner" class="banner banner-info" role="status" hidden>
+      <span id="hash-banner-text"></span>
+      <button type="button" class="banner-close" id="btn-dismiss-hash-banner" aria-label="Tutup pemberitahuan">&times;</button>
+    </div>
+
+    <div id="print-report-header" class="print-only-header" aria-hidden="true">
+      <h2 id="print-session-title">Laporan AuditChecklist</h2>
+      <p id="print-session-meta"></p>
+    </div>
+
+    <!-- Template & Session Bar -->
+    <section class="panel template-bar" aria-label="Manajemen template audit">
+      <div class="template-bar-top">
+        <div class="template-bar-main">
+          <div class="field-inline template-select-wrap">
+            <label for="template-select" class="field-label">Template Aktif</label>
+            <select id="template-select" class="control"></select>
+          </div>
+
+          <div class="field-inline session-name-wrap">
+            <label for="session-name-input" class="field-label">Nama Sesi Audit</label>
+            <input type="text" id="session-name-input" class="control" maxlength="100" placeholder="Misal: Rilis v2.1 - Sprint 12">
+          </div>
+        </div>
+
+        <div class="template-bar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-save-as-template">Jadikan Template</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-rename-template" aria-describedby="template-lock-hint">Ubah Nama</button>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-delete-template" aria-describedby="template-lock-hint">Hapus</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-defaults" title="Kembalikan template bawaan ke setelan awal">Reset Bawaan</button>
+        </div>
+      </div>
+      <p id="template-lock-hint" class="template-lock-hint"></p>
+    </section>
+
+    <!-- KPI Summary Grid -->
+    <section class="kpi-grid" aria-label="Ringkasan metrik kesiapan">
+      <article class="kpi-card kpi-score">
+        <div class="kpi-top">
+          <span class="kpi-label">Persentase Kesiapan</span>
+          <span id="kpi-delta" class="delta-pill" hidden></span>
+        </div>
+        <div class="kpi-value-row">
+          <span id="kpi-score-value" class="kpi-value tabular">0%</span>
+          <span id="kpi-weight-meta" class="kpi-submeta tabular">0 / 0 bobot</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Progres skor kesiapan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kpi-progress-bar">
+          <div class="progress-fill" id="kpi-progress-fill"></div>
+        </div>
+      </article>
+
+      <article class="kpi-card kpi-status">
+        <span class="kpi-label">Status Kesiapan</span>
+        <div class="status-badge-wrap">
+          <span id="kpi-status-badge" class="status-badge status-no-active">Belum Dinilai</span>
+        </div>
+        <p id="kpi-status-reason" class="kpi-note">Tambahkan atau nilai item agar skor dapat dihitung.</p>
+      </article>
+
+      <article class="kpi-card kpi-critical" id="kpi-critical-card">
+        <span class="kpi-label">Item Kritis Gagal</span>
+        <div class="kpi-value-row">
+          <span id="kpi-critical-count" class="kpi-value tabular">0</span>
+          <span id="kpi-critical-meta" class="kpi-submeta tabular">dari 0 kritis aktif</span>
+        </div>
+        <p id="kpi-critical-note" class="kpi-note">Aturan hard-fail aktif untuk item wajib lolos.</p>
+      </article>
+
+      <article class="kpi-card kpi-breakdown">
+        <span class="kpi-label">Distribusi Item</span>
+        <div class="stat-pills">
+          <div class="stat-pill stat-pass">
+            <span class="stat-pill-num tabular" id="kpi-count-pass">0</span>
+            <span class="stat-pill-label">Lolos</span>
+          </div>
+          <div class="stat-pill stat-fail">
+            <span class="stat-pill-num tabular" id="kpi-count-fail">0</span>
+            <span class="stat-pill-label">Belum</span>
+          </div>
+          <div class="stat-pill stat-na">
+            <span class="stat-pill-num tabular" id="kpi-count-na">0</span>
+            <span class="stat-pill-label">N/A</span>
+          </div>
+        </div>
+        <p id="kpi-total-meta" class="kpi-note tabular">Total 0 butir pemeriksaan</p>
+      </article>
+    </section>
+
+    <!-- Main Workspace Layout -->
+    <div class="workspace-grid">
+      <!-- Left Column: Checklist Controls & List -->
+      <div class="workspace-primary">
+        <section class="panel checklist-panel" aria-label="Daftar butir audit">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Daftar Butir Audit</h2>
+              <p class="panel-subtitle" id="checklist-count-label">Menampilkan 0 item</p>
+            </div>
+            <div class="panel-header-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-item">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Tambah Item</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Toolbar -->
+          <div class="filter-toolbar">
+            <div class="search-box">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="search" id="search-input" class="control control-search" placeholder="Cari judul, ID, kategori, atau catatan..." aria-label="Cari item audit">
+            </div>
+
+            <select id="category-filter" class="control control-category" aria-label="Filter kategori">
+              <option value="all">Semua Kategori</option>
+            </select>
+
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-filters" hidden>Reset Filter</button>
+          </div>
+
+          <div class="status-filter-row" role="tablist" aria-label="Filter status item" id="status-filter-group">
+            <button type="button" class="filter-chip is-active" data-filter-status="all" role="tab" aria-selected="true">Semua</button>
+            <button type="button" class="filter-chip" data-filter-status="pass" role="tab" aria-selected="false">Lolos</button>
+            <button type="button" class="filter-chip" data-filter-status="fail" role="tab" aria-selected="false">Belum / Gagal</button>
+            <button type="button" class="filter-chip" data-filter-status="critical" role="tab" aria-selected="false">Kritis</button>
+            <button type="button" class="filter-chip" data-filter-status="na" role="tab" aria-selected="false">N/A</button>
+          </div>
+
+          <div id="checklist-container" class="checklist-container" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Priority Remediation, What-If Simulator, Category Breakdown, History -->
+      <aside class="workspace-aside">
+        <section class="panel" aria-label="Simulasi target kesiapan">
+          <div class="panel-header compact">
+            <div>
+              <h2 class="panel-title">Simulasi Target (What-If)</h2>
+              <p class="panel-subtitle">Cek item tercepat untuk mencapai target skor</p>
+            </div>
+          </div>
+          <div class="whatif-controls">
+            <label for="whatif-target-input" class="whatif-label">Target (%)</label>
+            <input type="number" id="whatif-target-input" class="control control-compact tabular" min="1" max="100" step="1" value="85">
+            <div class="whatif-presets" role="group" aria-label="Preset target skor">
+              <button type="button" class="filter-chip chip-sm" data-whatif-preset="75">75%</button>
+              <button type="button" class="filter-chip chip-sm is-active" data-whatif-preset="85">85%</button>
+              <button type="button" class="filter-chip chip-sm" data-whatif-preset="95">95%</button>
+            </div>
+          </div>
+          <div id="whatif-result" class="whatif-result"></div>
+        </section>
+
+        <section class="panel" aria-label="Daftar prioritas perbaikan">
+          <div class="panel-header compact">
+            <div>
+              <h2 class="panel-title">Prioritas Perbaikan</h2>
+              <p class="panel-subtitle">Kritis gagal didahulukan, lalu bobot terbesar</p>
+            </div>
+            <span class="badge-count tabular" id="priority-count-badge">0</span>
+          </div>
+          <div id="priority-list" class="priority-list"></div>
+        </section>
+
+        <section class="panel" aria-label="Ringkasan skor per kategori">
+          <div class="panel-header compact">
+            <div>
+              <h2 class="panel-title">Skor per Kategori</h2>
+              <p class="panel-subtitle">Perbandingan kesiapan tiap bagian</p>
+            </div>
+          </div>
+          <div id="category-breakdown-list" class="category-breakdown-list"></div>
+        </section>
+
+        <section class="panel" aria-label="Riwayat sesi audit">
+          <div class="panel-header compact">
+            <div>
+              <h2 class="panel-title">Riwayat Evaluasi</h2>
+              <p class="panel-subtitle" id="history-subtitle">0 snapshot tersimpan</p>
+            </div>
+            <button type="button" class="btn btn-danger-ghost btn-xs" id="btn-clear-history" disabled>Bersihkan</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <p><strong>AuditChecklist</strong> — Berjalan 100% di sisi klien (tanpa backend &amp; tanpa login). Data disimpan lokal di browser Anda.</p>
+      <p class="footer-note">Mendukung tautan berbagi terkompresi via URL hash (<code>#data=</code>) &amp; ekspor/impor JSON.</p>
+    </div>
+  </footer>
+
+  <!-- Modal: Add / Edit Audit Item -->
+  <dialog id="item-modal" class="modal" aria-labelledby="item-modal-title">
+    <form id="item-form" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="item-modal-title" class="modal-title">Tambah Item Audit</h2>
+        <button type="button" class="modal-close" data-close-modal="item-modal" aria-label="Tutup dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="item-editing-original-id">
+
+        <div class="form-field">
+          <label for="item-title-input" class="form-label">Judul Pemeriksaan <span class="req">*</span></label>
+          <input type="text" id="item-title-input" class="control" maxlength="160" required aria-describedby="item-title-error" placeholder="Contoh: Validasi formulir & pesan error jelas">
+          <p id="item-title-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="item-category-input" class="form-label">Kategori / Bagian <span class="req">*</span></label>
+            <input type="text" id="item-category-input" class="control" list="category-suggestions" maxlength="60" required aria-describedby="item-category-error" placeholder="Contoh: Keamanan">
+            <datalist id="category-suggestions"></datalist>
+            <p id="item-category-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="item-id-input" class="form-label">ID Item <span class="hint">(opsional, unik)</span></label>
+            <input type="text" id="item-id-input" class="control mono" maxlength="48" aria-describedby="item-id-error" placeholder="Otomatis jika kosong">
+            <p id="item-id-error" class="field-error" role="alert" hidden></p>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="item-weight-input" class="form-label">Bobot (&gt; 0) <span class="req">*</span></label>
+            <input type="number" id="item-weight-input" class="control tabular" min="0.5" max="100" step="0.5" value="3" required aria-describedby="item-weight-error">
+            <span class="field-help">Rekomendasi: 1 (ringan) s.d. 5 (utama).</span>
+            <p id="item-weight-error" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <label for="item-status-input" class="form-label">Status Awal</label>
+            <select id="item-status-input" class="control">
+              <option value="fail">Belum / Gagal</option>
+              <option value="pass">Lolos</option>
+              <option value="na">N/A (Diabaikan)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="checkbox-card" for="item-critical-input">
+          <input type="checkbox" id="item-critical-input">
+          <span>
+            <strong>Item Kritis (Hard-Fail)</strong>
+            <small>Jika berstatus Belum/Gagal, kesiapan otomatis menjadi "Tertahan Item Kritis".</small>
+          </span>
+        </label>
+
+        <div class="form-field">
+          <label for="item-note-input" class="form-label">Catatan Singkat <span class="hint">(opsional)</span></label>
+          <textarea id="item-note-input" class="control" rows="2" maxlength="320" placeholder="Bukti pemeriksaan, tautan referensi, atau langkah perbaikan..."></textarea>
+        </div>
+
+        <p id="item-form-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="item-modal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="item-submit-btn">Simpan Item</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Template Name (Save As / Rename) -->
+  <dialog id="template-modal" class="modal" aria-labelledby="template-modal-title">
+    <form id="template-form" class="modal-card modal-sm" novalidate>
+      <div class="modal-header">
+        <h2 id="template-modal-title" class="modal-title">Simpan sebagai Template</h2>
+        <button type="button" class="modal-close" data-close-modal="template-modal" aria-label="Tutup dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="template-name-input" class="form-label">Nama Template <span class="req">*</span></label>
+          <input type="text" id="template-name-input" class="control" maxlength="80" required aria-describedby="template-name-error" placeholder="Misal: Audit Rilis Mobile App">
+          <p id="template-name-error" class="field-error" role="alert" hidden></p>
+        </div>
+        <div class="form-field" id="template-desc-field">
+          <label for="template-desc-input" class="form-label">Deskripsi Singkat <span class="hint">(opsional)</span></label>
+          <input type="text" id="template-desc-input" class="control" maxlength="160" placeholder="Keterangan tujuan checklist ini">
+        </div>
+        <p id="template-form-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="template-modal">Batal</button>
+        <button type="submit" class="btn btn-primary" id="template-submit-btn">Simpan Template</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Import JSON -->
+  <dialog id="import-modal" class="modal" aria-labelledby="import-modal-title">
+    <form id="import-form" class="modal-card" novalidate>
+      <div class="modal-header">
+        <h2 id="import-modal-title" class="modal-title">Impor Data JSON</h2>
+        <button type="button" class="modal-close" data-close-modal="import-modal" aria-label="Tutup dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-intro">Tempel JSON hasil ekspor AuditChecklist atau pilih file <code>.json</code>. Struktur data akan divalidasi secara ketat sebelum dimuat.</p>
+
+        <div class="form-field">
+          <label for="import-file-input" class="form-label">Pilih File JSON <span class="hint">(opsional)</span></label>
+          <input type="file" id="import-file-input" class="control control-file" accept=".json,application/json">
+        </div>
+
+        <div class="form-field">
+          <label for="import-textarea" class="form-label">Isi JSON <span class="req">*</span></label>
+          <textarea id="import-textarea" class="control mono" rows="9" aria-describedby="import-json-error" placeholder='{"version": 1, "sessionName": "...", "items": [...]}'></textarea>
+          <p id="import-json-error" class="field-error" role="alert" hidden></p>
+        </div>
+
+        <div class="form-field">
+          <label for="import-mode-select" class="form-label">Mode Impor</label>
+          <select id="import-mode-select" class="control">
+            <option value="replace-session">Muat ke checklist aktif (ganti item saat ini)</option>
+            <option value="save-template">Simpan juga sebagai template kustom baru</option>
+          </select>
+        </div>
+
+        <p id="import-form-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="import-modal">Batal</button>
+        <button type="submit" class="btn btn-primary">Validasi &amp; Impor</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Quick Move Category -->
+  <dialog id="move-category-modal" class="modal" aria-labelledby="move-category-title">
+    <form id="move-category-form" class="modal-card modal-sm" novalidate>
+      <div class="modal-header">
+        <h2 id="move-category-title" class="modal-title">Pindah Kategori Item</h2>
+        <button type="button" class="modal-close" data-close-modal="move-category-modal" aria-label="Tutup dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="move-category-item-id">
+        <p id="move-category-item-label" class="modal-intro"></p>
+        <div class="form-field">
+          <label for="move-category-input" class="form-label">Kategori Tujuan <span class="req">*</span></label>
+          <input type="text" id="move-category-input" class="control" list="category-suggestions" maxlength="60" required aria-describedby="move-category-error" placeholder="Pilih atau ketik kategori baru">
+          <p id="move-category-error" class="field-error" role="alert" hidden></p>
+        </div>
+        <div id="move-category-chips" class="quick-chips" aria-label="Kategori tersedia"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="move-category-modal">Batal</button>
+        <button type="submit" class="btn btn-primary">Pindahkan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Save Snapshot with Optional Note -->
+  <dialog id="snapshot-modal" class="modal" aria-labelledby="snapshot-modal-title">
+    <form id="snapshot-form" class="modal-card modal-sm" novalidate>
+      <div class="modal-header">
+        <h2 id="snapshot-modal-title" class="modal-title">Simpan Snapshot Evaluasi</h2>
+        <button type="button" class="modal-close" data-close-modal="snapshot-modal" aria-label="Tutup dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="snapshot-preview-text" class="modal-intro"></p>
+        <div class="form-field">
+          <label for="snapshot-note-input" class="form-label">Catatan Snapshot <span class="hint">(opsional)</span></label>
+          <textarea id="snapshot-note-input" class="control" rows="2" maxlength="200" placeholder="Misal: Setelah perbaikan celah XSS & validasi form"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="snapshot-modal">Batal</button>
+        <button type="submit" class="btn btn-primary">Simpan ke Riwayat</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Confirmation Dialog -->
+  <dialog id="confirm-modal" class="modal" aria-labelledby="confirm-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">Konfirmasi</h2>
+        <button type="button" class="modal-close" data-close-modal="confirm-modal" aria-label="Tutup dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-modal-message" class="modal-intro"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="confirm-modal">Batal</button>
+        <button type="button" class="btn btn-danger" id="confirm-modal-ok">Lanjutkan</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Non-intrusive Toast Notification Region -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
